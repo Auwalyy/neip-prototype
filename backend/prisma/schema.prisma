@@ -1,0 +1,275 @@
+// NEIP — Nigeria Energy Intelligence Platform
+// PostgreSQL + PostGIS schema. Spatial columns use SRID 4326 (WGS 84) and are
+// declared as Unsupported types; they are read and written with raw SQL in
+// src/services/geo.service.ts and are indexed with GiST in the migrations.
+
+generator client {
+  provider        = "prisma-client-js"
+  previewFeatures = ["postgresqlExtensions"]
+}
+
+datasource db {
+  provider   = "postgresql"
+  url        = env("DATABASE_URL")
+  extensions = [postgis]
+}
+
+// ─── Reference geography ───────────────────────────────────────────────────
+
+/// Nigeria's six geopolitical zones.
+model Region {
+  id        Int      @id @default(autoincrement())
+  name      String   @unique
+  code      String   @unique @db.VarChar(8)
+  states    State[]
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@map("regions")
+}
+
+/// The 36 states and the Federal Capital Territory.
+model State {
+  id               Int                                       @id @default(autoincrement())
+  name             String                                    @unique
+  /// Identifier used by the supplied workbook (e.g. NG-01). Synthetic, not an official code.
+  stateCode        String                                    @unique @map("state_code") @db.VarChar(16)
+  /// ISO 3166-2 subdivision code (e.g. NG-LA), from the boundary source.
+  isoCode          String?                                   @unique @map("iso_code") @db.VarChar(8)
+  /// Approximate reference point for labelling and centring (not a boundary).
+  latitude         Decimal                                   @db.Decimal(9, 6)
+  longitude        Decimal                                   @db.Decimal(9, 6)
+  regionId         Int                                       @map("region_id")
+  region           Region                                    @relation(fields: [regionId], references: [id])
+  boundaryGeometry Unsupported("geometry(MultiPolygon,4326)")? @map("boundary_geometry")
+  boundarySource   String?                                   @map("boundary_source")
+  indicators       EnergyIndicator[]
+  projects         EnergyProject[]
+  createdAt        DateTime                                  @default(now()) @map("created_at")
+  updatedAt        DateTime                                  @updatedAt @map("updated_at")
+
+  @@index([regionId])
+  @@map("states")
+}
+
+// ─── Energy data ───────────────────────────────────────────────────────────
+
+/// State-level energy indicators. One record per state per reporting year.
+model EnergyIndicator {
+  id                          Int      @id @default(autoincrement())
+  stateId                     Int      @map("state_id")
+  state                       State    @relation(fields: [stateId], references: [id])
+  reportingYear               Int      @map("reporting_year")
+  populationMillions          Decimal? @map("population_millions") @db.Decimal(8, 3)
+  electricityAccessPct        Decimal? @map("electricity_access_pct") @db.Decimal(5, 2)
+  gridSupplyReliabilityPct    Decimal? @map("grid_supply_reliability_pct") @db.Decimal(5, 2)
+  cleanCookingAccessPct       Decimal? @map("clean_cooking_access_pct") @db.Decimal(5, 2)
+  miniGridSites               Int?     @map("mini_grid_sites")
+  solarPublicFacilityProjects Int?     @map("solar_public_facility_projects")
+  averageTariffNgnKwh         Decimal? @map("average_tariff_ngn_kwh") @db.Decimal(10, 2)
+  /// Provenance label carried verbatim from the source row (e.g. "SYNTHETIC — for software testing only").
+  dataStatus                  String   @map("data_status")
+  datasetId                   Int      @map("dataset_id")
+  dataset                     Dataset  @relation(fields: [datasetId], references: [id], onDelete: Cascade)
+  sourceRowNumber             Int?     @map("source_row_number")
+  createdAt                   DateTime @default(now()) @map("created_at")
+  updatedAt                   DateTime @updatedAt @map("updated_at")
+
+  @@unique([stateId, reportingYear])
+  @@index([reportingYear])
+  @@index([datasetId])
+  @@map("energy_indicators")
+}
+
+/// Energy project records (point locations).
+model EnergyProject {
+  id                    Int                              @id @default(autoincrement())
+  projectId             String                           @unique @map("project_id") @db.VarChar(64)
+  projectName           String                           @map("project_name")
+  stateId               Int                              @map("state_id")
+  state                 State                            @relation(fields: [stateId], references: [id])
+  projectType           String                           @map("project_type")
+  status                String
+  capacityKw            Decimal?                         @map("capacity_kw") @db.Decimal(12, 2)
+  beneficiariesEstimate Int?                             @map("beneficiaries_estimate")
+  latitude              Decimal?                         @db.Decimal(9, 6)
+  longitude             Decimal?                         @db.Decimal(9, 6)
+  location              Unsupported("geometry(Point,4326)")?
+  commissioningYear     Int?                             @map("commissioning_year")
+  dataStatus            String                           @map("data_status")
+  datasetId             Int                              @map("dataset_id")
+  dataset               Dataset                          @relation(fields: [datasetId], references: [id], onDelete: Cascade)
+  sourceRowNumber       Int?                             @map("source_row_number")
+  createdAt             DateTime                         @default(now()) @map("created_at")
+  updatedAt             DateTime                         @updatedAt @map("updated_at")
+
+  @@index([stateId])
+  @@index([projectType])
+  @@index([status])
+  @@index([commissioningYear])
+  @@index([datasetId])
+  @@map("energy_projects")
+}
+
+// ─── Datasets, provenance and imports ──────────────────────────────────────
+
+enum DatasetType {
+  STATE_INDICATORS
+  ENERGY_PROJECTS
+}
+
+/// DEMO = synthetic/fictional data for testing. VERIFIED = sourced, checked data.
+enum ProvenanceClass {
+  DEMO
+  VERIFIED
+}
+
+enum UploadStatus {
+  VALIDATED          // parsed and validated with no row errors; ready to import
+  VALIDATION_FAILED  // parsed, but one or more rows failed validation
+  IMPORTED           // all rows imported
+  PARTIALLY_IMPORTED // valid rows imported; invalid rows reported and excluded
+  IMPORT_FAILED      // import transaction rolled back
+}
+
+model Dataset {
+  id                Int               @id @default(autoincrement())
+  /// Stored, sanitised name (timestamped).
+  filename          String
+  originalFilename  String            @map("original_filename")
+  fileType          String            @map("file_type") @db.VarChar(8)
+  fileSizeBytes     Int               @map("file_size_bytes")
+  sha256            String            @db.VarChar(64)
+  datasetType       DatasetType       @map("dataset_type")
+  sheetName         String?           @map("sheet_name")
+  description       String?
+  reportingYear     Int?              @map("reporting_year")
+  source            String
+  methodology       String?
+  geographicLevel   String            @map("geographic_level")
+  provenance        String
+  provenanceClass   ProvenanceClass   @map("provenance_class")
+  uploadedById      Int?              @map("uploaded_by")
+  uploadedBy        Administrator?    @relation(fields: [uploadedById], references: [id], onDelete: SetNull)
+  recordsCount      Int               @default(0) @map("records_count")
+  successfulRecords Int               @default(0) @map("successful_records")
+  failedRecords     Int               @default(0) @map("failed_records")
+  uploadStatus      UploadStatus      @map("upload_status")
+  uploadedAt        DateTime          @default(now()) @map("uploaded_at")
+  importedAt        DateTime?         @map("imported_at")
+  file              DatasetFile?
+  issues            ValidationIssue[]
+  importLogs        ImportLog[]
+  indicators        EnergyIndicator[]
+  projects          EnergyProject[]
+
+  @@index([uploadStatus])
+  @@index([datasetType])
+  @@map("datasets")
+}
+
+/// Raw uploaded bytes, kept so an administrator can re-validate with another
+/// worksheet and so imports are reproducible (hosting disks may be ephemeral).
+model DatasetFile {
+  datasetId Int     @id @map("dataset_id")
+  dataset   Dataset @relation(fields: [datasetId], references: [id], onDelete: Cascade)
+  content   Bytes
+  mimeType  String  @map("mime_type")
+
+  @@map("dataset_files")
+}
+
+enum IssueSeverity {
+  ERROR
+  WARNING
+}
+
+/// Row/column-level validation findings for an uploaded dataset.
+model ValidationIssue {
+  id        Int           @id @default(autoincrement())
+  datasetId Int           @map("dataset_id")
+  dataset   Dataset       @relation(fields: [datasetId], references: [id], onDelete: Cascade)
+  rowNumber Int?          @map("row_number")
+  column    String?
+  value     String?
+  message   String
+  severity  IssueSeverity
+  code      String        @db.VarChar(48)
+  createdAt DateTime      @default(now()) @map("created_at")
+
+  @@index([datasetId, severity])
+  @@map("validation_issues")
+}
+
+enum ImportStatus {
+  SUCCESS
+  PARTIAL
+  FAILED
+}
+
+/// Append-only audit trail of import attempts. dataset_id is nulled (not
+/// deleted) when its dataset is removed, so history survives deletions.
+model ImportLog {
+  id                Int            @id @default(autoincrement())
+  datasetId         Int?           @map("dataset_id")
+  dataset           Dataset?       @relation(fields: [datasetId], references: [id], onDelete: SetNull)
+  datasetLabel      String         @map("dataset_label")
+  action            String         @default("IMPORT") @db.VarChar(16)
+  status            ImportStatus
+  totalRecords      Int            @map("total_records")
+  successfulRecords Int            @map("successful_records")
+  failedRecords     Int            @map("failed_records")
+  skippedRecords    Int            @default(0) @map("skipped_records")
+  options           Json?
+  errorDetails      Json?          @map("error_details")
+  performedById     Int?           @map("performed_by")
+  performedBy       Administrator? @relation(fields: [performedById], references: [id], onDelete: SetNull)
+  createdAt         DateTime       @default(now()) @map("created_at")
+
+  @@index([createdAt])
+  @@map("import_logs")
+}
+
+// ─── Administration ────────────────────────────────────────────────────────
+
+enum AdminRole {
+  ADMIN   // full access: upload, import, delete
+  ANALYST // read-only access to the admin area
+}
+
+model Administrator {
+  id           Int         @id @default(autoincrement())
+  name         String
+  email        String      @unique
+  passwordHash String      @map("password_hash")
+  role         AdminRole   @default(ADMIN)
+  isActive     Boolean     @default(true) @map("is_active")
+  lastLogin    DateTime?   @map("last_login")
+  datasets     Dataset[]
+  importLogs   ImportLog[]
+  createdAt    DateTime    @default(now()) @map("created_at")
+  updatedAt    DateTime    @updatedAt @map("updated_at")
+
+  @@map("administrators")
+}
+
+/// JWT IDs revoked by logout, kept until the token would have expired anyway.
+model RevokedToken {
+  jti       String   @id @db.VarChar(64)
+  expiresAt DateTime @map("expires_at")
+
+  @@index([expiresAt])
+  @@map("revoked_tokens")
+}
+
+/// Field documentation imported from the workbook's Data_Dictionary sheet.
+model DataDictionaryEntry {
+  id         Int     @id @default(autoincrement())
+  field      String  @unique
+  description String
+  unitOrType String  @map("unit_or_type")
+  notes      String?
+  sortOrder  Int     @default(0) @map("sort_order")
+
+  @@map("data_dictionary_entries")
+}
