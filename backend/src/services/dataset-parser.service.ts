@@ -135,9 +135,10 @@ export async function parseXlsx(buffer: Buffer, sheetName: string): Promise<Pars
 
 export function parseCsv(buffer: Buffer): ParsedSheet {
   const text = buffer.toString('utf8').replace(/^\uFEFF/, '');
-  const result = Papa.parse<string[]>(text, { skipEmptyLines: false });
-  if (result.errors.some((e) => e.type === 'Delimiter' && result.data.length > 1)) {
-    throw ApiError.badRequest('The CSV delimiter could not be detected. Use comma-separated values.');
+  const result = Papa.parse<string[]>(text, { delimiter: ',', skipEmptyLines: false });
+  const quoteError = result.errors.find((e) => e.type === 'Quotes');
+  if (quoteError) {
+    throw ApiError.badRequest(`The CSV file is malformed near row ${(quoteError.row ?? 0) + 1}: ${quoteError.message}.`);
   }
 
   let headers: string[] | null = null;
