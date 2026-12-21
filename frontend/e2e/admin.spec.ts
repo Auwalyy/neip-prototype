@@ -12,7 +12,7 @@ test.describe('administration', () => {
     await page.getByLabel('Email address').fill(EMAIL);
     await page.getByLabel('Password').fill('definitely-wrong');
     await page.getByRole('button', { name: /Sign in/ }).click();
-    await expect(page.getByRole('alert')).toContainText('incorrect');
+    await expect(page.locator('form [role=alert]')).toContainText('incorrect');
   });
 
   test('upload a CSV, review errors, import valid rows, see it on the dashboard, then delete it', async ({ page }) => {
@@ -38,7 +38,7 @@ test.describe('administration', () => {
     await expect(page.getByTestId('selected-file-name')).toHaveText('e2e-indicators-2019.csv');
     await expect(page.getByTestId('selected-file-size')).toContainText('B');
     await page.getByLabel(/^Source/).fill('Playwright end-to-end test');
-    await page.getByLabel('Reporting year').fill('2019');
+    await page.getByLabel('Reporting year', { exact: true }).fill('2019');
     await page.getByRole('button', { name: /Upload and validate/ }).click();
 
     await expect(page).toHaveURL(/\/admin\/datasets\/\d+\?uploaded=1/);

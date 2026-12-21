@@ -58,7 +58,7 @@ export function OverviewDashboard() {
       {data && (
         <>
           <section aria-label="Headline indicators" className={loading ? 'opacity-60 transition-opacity' : ''}>
-            <KpiGrid kpis={data.kpis} />
+            <KpiGrid kpis={data.kpis} scopeLabel={regionName} />
             {data.missingStates.length > 0 && (
               <p className="mt-2 text-xs text-muted">
                 No {data.year} record for: {data.missingStates.map((s) => s.name).join(', ')}. These states are excluded from the figures above, not counted as zero.

@@ -10,6 +10,10 @@ const BACKEND_URL = (process.env.BACKEND_URL ?? 'http://localhost:4000').replace
 const nextConfig: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
+  // Allows a production build alongside a running dev server (NEXT_DIST_DIR=.next-build).
+  distDir: process.env.NEXT_DIST_DIR || '.next',
+  // Dev-only badge: keep it clear of the admin sidebar's Sign out button (bottom-left).
+  devIndicators: { position: 'bottom-right' },
   async rewrites() {
     return [
       { source: '/api/v1/:path*', destination: `${BACKEND_URL}/api/v1/:path*` },

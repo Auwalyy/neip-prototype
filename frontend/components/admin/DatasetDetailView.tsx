@@ -183,7 +183,7 @@ export function DatasetDetailView({ id }: { id: string }) {
         </Panel>
         <Panel title="Import history" bodyClassName="p-0">
           {d.importLogs.length === 0 ? <EmptyBlock title="No import attempts yet" /> : (
-            <div className="overflow-x-auto">
+            <div className="relative overflow-x-auto">
               <table className="data-table">
                 <thead><tr><th scope="col">When</th><th scope="col">Result</th><th scope="col" className="r">Imported</th><th scope="col" className="r">Failed</th><th scope="col" className="r">Skipped</th><th scope="col">By</th></tr></thead>
                 <tbody>

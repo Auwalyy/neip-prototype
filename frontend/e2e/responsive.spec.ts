@@ -25,3 +25,19 @@ test('map is usable on mobile', async ({ page }) => {
   await page.getByLabel('Select a state').selectOption({ label: 'Kano' });
   await expect(page.getByRole('complementary', { name: 'State details' }).getByRole('heading', { name: 'Kano' })).toBeVisible();
 });
+
+test('admin pages have no horizontal overflow on mobile', async ({ page }) => {
+  const password = process.env.E2E_ADMIN_PASSWORD;
+  test.skip(!password, 'Set E2E_ADMIN_PASSWORD to include admin pages');
+  await page.goto('/login');
+  await page.getByLabel('Email address').fill(process.env.E2E_ADMIN_EMAIL ?? 'admin@neip.local');
+  await page.getByLabel('Password').fill(password!);
+  await page.getByRole('button', { name: /Sign in/ }).click();
+  await expect(page).toHaveURL(/\/admin$/);
+  for (const path of ['/admin', '/admin/datasets', '/admin/datasets/upload', '/admin/import-logs']) {
+    await page.goto(path);
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    await page.waitForTimeout(1500);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth), path).toBeLessThanOrEqual(0);
+  }
+});

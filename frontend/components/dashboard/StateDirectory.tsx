@@ -3,7 +3,7 @@
 import { ArrowDownWideNarrow, ArrowUpNarrowWide, Search } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useState } from 'react';
 import { PageHeader } from '@/components/shared/PageHeader';
 import { Panel } from '@/components/shared/Panel';
 import { EmptyBlock, ErrorBlock, LoadingBlock } from '@/components/shared/StateMessage';
@@ -48,7 +48,8 @@ export function StateDirectory() {
   const regionId = params.get('region') ?? '';
   const sort = params.get('sort') ?? 'electricityAccessPct';
   const order = (params.get('order') as 'asc' | 'desc') ?? (sort === 'stateName' ? 'asc' : 'desc');
-  const compare = useMemo(() => (params.get('compare') ?? '').split(',').filter(Boolean).map(Number).filter(Number.isInteger), [params]);
+  // Comparison selection is local state (instant feedback) mirrored into the URL for sharing.
+  const [compare, setCompare] = useState<number[]>(() => (params.get('compare') ?? '').split(',').filter(Boolean).map(Number).filter(Number.isInteger));
   const debouncedSearch = useDebounced(search, 250);
 
   // Filters and the comparison selection live in the URL, so views can be shared.
@@ -68,10 +69,12 @@ export function StateDirectory() {
   const path = year ? `/states${buildQuery({ year, search: debouncedSearch, regionId, sort, order })}` : null;
   const { data, error, loading, reload } = useApi<StateListItem[]>(path);
 
-  const toggleCompare = (id: number) => {
-    const next = compare.includes(id) ? compare.filter((c) => c !== id) : compare.length < MAX_COMPARE ? [...compare, id] : compare;
+  const updateCompare = (next: number[]) => {
+    setCompare(next);
     setParam({ compare: next.length ? next.join(',') : null });
   };
+  const toggleCompare = (id: number) =>
+    updateCompare(compare.includes(id) ? compare.filter((c) => c !== id) : compare.length < MAX_COMPARE ? [...compare, id] : compare);
 
   return (
     <div className="space-y-6">
@@ -83,7 +86,7 @@ export function StateDirectory() {
 
       <section aria-labelledby="compare-heading" className="space-y-3">
         <h2 id="compare-heading" className="text-base font-semibold text-ink">Compare states</h2>
-        <StateComparison stateIds={compare} year={year} onRemove={toggleCompare} onClear={() => setParam({ compare: null })} />
+        <StateComparison stateIds={compare} year={year} onRemove={toggleCompare} onClear={() => updateCompare([])} />
       </section>
 
       <Panel
@@ -129,7 +132,7 @@ export function StateDirectory() {
           </EmptyBlock>
         )}
         {data && data.length > 0 && (
-          <div className={`overflow-x-auto ${loading ? 'opacity-60' : ''}`}>
+          <div className={`relative overflow-x-auto ${loading ? 'opacity-60' : ''}`}>
             <table className="data-table">
               <thead>
                 <tr>

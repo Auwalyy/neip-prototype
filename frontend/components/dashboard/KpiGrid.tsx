@@ -7,11 +7,11 @@ function coverage(n: number, total: number) {
 }
 
 /** The eight headline metrics, all computed server-side from stored indicator records. */
-export function KpiGrid({ kpis }: { kpis: Overview['kpis'] }) {
+export function KpiGrid({ kpis, scopeLabel }: { kpis: Overview['kpis']; scopeLabel?: string }) {
   const t = kpis.totalStates;
   return (
     <dl className="grid grid-cols-1 gap-px overflow-hidden rounded-[5px] border border-line bg-line sm:grid-cols-2 xl:grid-cols-4">
-      <StatCard label="States covered" value={`${kpis.statesCovered}`} unit={`of ${t}`} note="36 states and the FCT" />
+      <StatCard label="States covered" value={`${kpis.statesCovered}`} unit={`of ${t}`} note={scopeLabel ? `States in the ${scopeLabel} zone` : '36 states and the FCT'} />
       <StatCard label="Electricity access" value={fmtPct(kpis.electricityAccessPct.value)} note={`Population-weighted · simple mean ${fmtPct(kpis.electricityAccessSimpleAvgPct.value)}`} />
       <StatCard label="Population represented" value={fmtMillions(kpis.populationMillions.value)} note={coverage(kpis.populationMillions.coverage, t)} />
       <StatCard label="Population without access" value={fmtMillions(kpis.populationWithoutAccessMillions.value)} note="Σ population × (1 − access)" />

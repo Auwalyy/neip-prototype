@@ -4,7 +4,7 @@
  * the integration tests import the workbook through the API themselves.
  */
 import { execSync } from 'node:child_process';
-import 'dotenv/config';
+import '../src/config/load-env'; // never reads the Neon .env.local in test mode
 
 export default function setup() {
   const url = process.env.TEST_DATABASE_URL;
@@ -13,6 +13,7 @@ export default function setup() {
   const env = {
     ...process.env,
     DATABASE_URL: url,
+    DATABASE_URL_UNPOOLED: url,
     NODE_ENV: 'test',
     SEED_SKIP_DATASETS: 'true',
     ADMIN_EMAIL: 'admin@test.local',

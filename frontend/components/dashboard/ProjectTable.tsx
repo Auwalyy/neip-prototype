@@ -16,7 +16,7 @@ export function StatusLabel({ status }: { status: string }) {
 /** Compact project listing used on the overview and state profile pages. */
 export function ProjectTable({ projects, showState = true }: { projects: Project[]; showState?: boolean }) {
   return (
-    <div className="overflow-x-auto">
+    <div className="relative overflow-x-auto">
       <table className="data-table">
         <thead>
           <tr>

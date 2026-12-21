@@ -41,7 +41,7 @@ export default function AdminDashboardPage() {
               {data.latestUploads.length === 0 ? (
                 <EmptyBlock title="No datasets uploaded yet" action={canWrite && <Link href="/admin/datasets/upload" className="btn btn-primary">Upload the first dataset</Link>} />
               ) : (
-                <div className="overflow-x-auto">
+                <div className="relative overflow-x-auto">
                   <table className="data-table">
                     <thead><tr><th scope="col">Dataset</th><th scope="col">Type</th><th scope="col">Status</th><th scope="col" className="r">Rows</th><th scope="col" className="r">Imported</th><th scope="col">Uploaded</th></tr></thead>
                     <tbody>

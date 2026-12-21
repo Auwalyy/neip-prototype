@@ -31,7 +31,10 @@ export function DatasetList() {
 
   const set = (updates: Record<string, string | null>, resetPage = true) => {
     const next = new URLSearchParams(params.toString());
-    for (const [k, v] of Object.entries(updates)) (v ? next.set(k, v) : next.delete(k));
+    for (const [k, v] of Object.entries(updates)) {
+      if (v) next.set(k, v);
+      else next.delete(k);
+    }
     if (resetPage) next.delete('page');
     router.replace(`${pathname}?${next}`, { scroll: false });
   };
@@ -71,7 +74,7 @@ export function DatasetList() {
         {loading && !data && <LoadingBlock className="p-4" rows={6} />}
         {data && data.length === 0 && <EmptyBlock title="No datasets match these filters" />}
         {data && data.length > 0 && (
-          <div className={`overflow-x-auto ${loading ? 'opacity-60' : ''}`}>
+          <div className={`relative overflow-x-auto ${loading ? 'opacity-60' : ''}`}>
             <table className="data-table">
               <thead>
                 <tr>

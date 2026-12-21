@@ -70,7 +70,7 @@ export function AboutContent() {
         {dict.error && <ErrorBlock className="m-4" message={dict.error.message} onRetry={dict.reload} />}
         {dict.loading && !dict.data && <LoadingBlock className="p-4" />}
         {dict.data && (
-          <div className="overflow-x-auto">
+          <div className="relative overflow-x-auto">
             <table className="data-table">
               <thead><tr><th scope="col">Field</th><th scope="col">Description</th><th scope="col">Unit / type</th><th scope="col">Notes</th></tr></thead>
               <tbody>

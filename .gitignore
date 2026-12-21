@@ -15,3 +15,5 @@ playwright-report/
 test-results/
 uploads/
 .DS_Store
+frontend/.next-*/
+.neon

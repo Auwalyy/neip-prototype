@@ -38,7 +38,7 @@ export function StateComparison({ stateIds, year, onRemove, onClear }: { stateId
   };
 
   const table = data && (
-    <div className="overflow-x-auto">
+    <div className="relative overflow-x-auto">
       <table className="data-table">
         <thead>
           <tr>

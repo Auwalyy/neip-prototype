@@ -85,7 +85,7 @@ export function StateProfile({ id }: { id: string }) {
         </Panel>
         <Panel title="Indicator history" description="All reporting years held for this state.">
           {history.data && history.data.length > 0 ? (
-            <div className="overflow-x-auto">
+            <div className="relative overflow-x-auto">
               <table className="data-table">
                 <thead><tr><th scope="col">Year</th><th scope="col" className="r">Access</th><th scope="col" className="r">Reliability</th><th scope="col" className="r">Clean cooking</th><th scope="col" className="r">Population</th><th scope="col">Data status</th></tr></thead>
                 <tbody>

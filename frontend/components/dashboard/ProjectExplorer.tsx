@@ -61,7 +61,10 @@ export function ProjectExplorer() {
   const setParams = useCallback(
     (updates: Record<string, string | null>, resetPage = true) => {
       const next = new URLSearchParams(params.toString());
-      for (const [k, v] of Object.entries(updates)) (v ? next.set(k, v) : next.delete(k));
+      for (const [k, v] of Object.entries(updates)) {
+      if (v) next.set(k, v);
+      else next.delete(k);
+    }
       if (resetPage) next.delete('page');
       router.replace(`${pathname}?${next.toString()}`, { scroll: false });
     },
@@ -144,7 +147,7 @@ export function ProjectExplorer() {
           {list.data && list.data.length === 0 && <EmptyBlock title="No projects match these filters">Clear one or more filters to see more records.</EmptyBlock>}
           {list.data && list.data.length > 0 && (
             <>
-              <div className={`overflow-x-auto ${list.loading ? 'opacity-60' : ''}`}>
+              <div className={`relative overflow-x-auto ${list.loading ? 'opacity-60' : ''}`}>
                 <table className="data-table">
                   <thead>
                     <tr>

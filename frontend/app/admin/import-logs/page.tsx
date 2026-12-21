@@ -33,7 +33,7 @@ export default function ImportLogsPage() {
         {loading && !data && <LoadingBlock className="p-4" />}
         {data && data.length === 0 && <EmptyBlock title="No log entries" />}
         {data && data.length > 0 && (
-          <div className="overflow-x-auto">
+          <div className="relative overflow-x-auto">
             <table className="data-table">
               <thead><tr><th scope="col">When</th><th scope="col">Action</th><th scope="col">Dataset</th><th scope="col">Result</th><th scope="col" className="r">Total</th><th scope="col" className="r">Succeeded</th><th scope="col" className="r">Failed</th><th scope="col" className="r">Skipped</th><th scope="col">By</th></tr></thead>
               <tbody>

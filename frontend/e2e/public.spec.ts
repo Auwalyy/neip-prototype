@@ -53,15 +53,15 @@ test.describe('public dashboard', () => {
     await page.goto('/');
     await page.getByLabel('Geopolitical zone').selectOption({ label: 'South West' });
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('South West energy overview');
-    await expect(page.getByRole('region', { name: 'Headline indicators' })).toContainText('6of 37');
+    await expect(page.getByRole('region', { name: 'Headline indicators' })).toContainText('6of 6');
   });
 
   test('state directory filters, sorts and compares states', async ({ page }) => {
     await page.goto('/states');
-    await page.getByLabel('Search').fill('river');
+    await page.getByLabel('Search', { exact: true }).fill('river');
     await expect(page.locator('tbody tr')).toHaveCount(2);
-    await page.getByLabel('Search').fill('');
-    await page.getByLabel('Geopolitical zone').selectOption({ label: 'North East' });
+    await page.getByLabel('Search', { exact: true }).fill('');
+    await page.getByLabel('Geopolitical zone', { exact: true }).selectOption({ label: 'North East' });
     await expect(page.locator('tbody tr')).toHaveCount(6);
     await page.getByLabel('Compare Borno').check();
     await page.getByLabel('Compare Yobe').check();
@@ -78,7 +78,7 @@ test.describe('public dashboard', () => {
     const rows = page.locator('tbody tr');
     await expect(rows.first()).toContainText('Solar mini-grid');
     await rows.first().getByRole('link').click();
-    await expect(page.getByText('Fictional demonstration records').or(page.getByText('Demo data — not official statistics.'))).toBeVisible();
+    await expect(page.getByText('Demo data — not official statistics.').first()).toBeVisible();
     await expect(page.getByText(/PostGIS check/)).toBeVisible();
   });
 
@@ -87,8 +87,8 @@ test.describe('public dashboard', () => {
     for (const t of ['Electricity access by state', 'Regional comparison', 'Grid supply reliability by state', 'Clean cooking access by state', 'Population and electricity access', 'Infrastructure indicators']) {
       await expect(page.getByRole('heading', { name: t })).toBeVisible();
     }
-    await page.getByLabel('States').selectOption({ label: 'Kano' });
-    await page.getByLabel('States').selectOption({ label: 'Lagos' });
+    await page.getByLabel('States', { exact: true }).selectOption({ label: 'Kano' });
+    await page.getByLabel('States', { exact: true }).selectOption({ label: 'Lagos' });
     await expect(page.getByText('Showing 2 selected states').first()).toBeVisible();
   });
 });
