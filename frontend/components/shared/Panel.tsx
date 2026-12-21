@@ -16,7 +16,7 @@ interface PanelProps {
 export function Panel({ title, description, actions, footer, className, bodyClassName, children, id }: PanelProps) {
   const headingId = id ? `${id}-title` : undefined;
   return (
-    <section id={id} aria-labelledby={title ? headingId : undefined} className={cn('rounded-[5px] border border-line bg-surface', className)}>
+    <section id={id} aria-labelledby={title ? headingId : undefined} className={cn('min-w-0 rounded-[5px] border border-line bg-surface', className)}>
       {(title || actions) && (
         <header className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2 border-b border-line px-4 py-3">
           <div className="min-w-0">

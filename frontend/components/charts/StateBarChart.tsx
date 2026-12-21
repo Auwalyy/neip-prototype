@@ -26,13 +26,13 @@ interface Props {
 export function StateBarChart({ data, metricLabel, reference, colorByClass = true, color = '#2563a8', highlightIds }: Props) {
   const rows = data.filter((d) => d.value !== null);
   const missing = data.filter((d) => d.value === null);
-  const height = Math.max(160, rows.length * 20 + 40);
+  const height = Math.max(180, rows.length * 20 + 58);
 
   return (
     <div>
       <div style={{ height }} className="w-full">
         <ResponsiveContainer width="100%" height="100%">
-          <BarChart data={rows} layout="vertical" margin={{ top: 4, right: 24, bottom: 4, left: 0 }} barCategoryGap={3}>
+          <BarChart data={rows} layout="vertical" margin={{ top: 22, right: 24, bottom: 4, left: 0 }} barCategoryGap={3}>
             <CartesianGrid horizontal={false} stroke={GRID_STROKE} />
             <XAxis type="number" domain={[0, 100]} ticks={[0, 20, 40, 60, 80, 100]} tickFormatter={(v) => `${v}%`} tick={AXIS_TICK} axisLine={false} tickLine={false} />
             <YAxis type="category" dataKey="stateName" width={92} tick={AXIS_TICK} axisLine={false} tickLine={false} interval={0} />

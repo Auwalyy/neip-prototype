@@ -99,7 +99,7 @@ export function AboutContent() {
               {meta?.boundarySource.licence ?? 'CC BY 4.0'}. They are stored in PostGIS as MultiPolygon geometries in WGS 84 (SRID 4326) and simplified for web display.
             </p>
             <p>The latitude/longitude values in the supplied workbook are approximate reference points, not boundaries. They are used only for labelling.</p>
-            <p>Basemap tiles © OpenStreetMap contributors, © CARTO.</p>
+            <p>The state map draws boundaries only (no basemap). Project location maps use OpenStreetMap tiles © OpenStreetMap contributors.</p>
             {meta && <p><a href={meta.boundarySource.url} className="text-navy-600 hover:underline" target="_blank" rel="noreferrer">geoBoundaries download page</a></p>}
           </div>
         </Panel>

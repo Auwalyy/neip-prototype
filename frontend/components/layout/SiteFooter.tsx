@@ -8,7 +8,7 @@ export function SiteFooter() {
           <p className="font-medium text-ink">NEIP — Nigeria Energy Intelligence Platform (prototype)</p>
           <p>
             Indicators and project records currently loaded are synthetic demonstration data for software testing and are not official statistics.
-            State boundaries: geoBoundaries (GRID3 Nigeria State Boundaries, 2022), CC BY 4.0. Basemap © OpenStreetMap contributors, © CARTO.
+            State boundaries: geoBoundaries (GRID3 Nigeria State Boundaries, 2022), CC BY 4.0. Project maps use OpenStreetMap tiles © OpenStreetMap contributors.
           </p>
         </div>
         <nav aria-label="Footer" className="flex shrink-0 gap-4">

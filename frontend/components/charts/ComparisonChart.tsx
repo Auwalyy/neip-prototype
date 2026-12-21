@@ -38,7 +38,7 @@ export function ComparisonChart({ comparison }: { comparison: Comparison }) {
               ) : null
             }
           />
-          <Legend iconType="square" iconSize={10} wrapperStyle={{ fontSize: 12, paddingTop: 4 }} />
+          <Legend itemSorter={null} iconType="square" iconSize={10} wrapperStyle={{ fontSize: 12, paddingTop: 4 }} />
           {DEFS.map((d) => (
             <Bar key={d.key} dataKey={d.key} name={d.label} fill={d.color} radius={[3, 3, 0, 0]} isAnimationActive={false} />
           ))}

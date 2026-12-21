@@ -29,7 +29,7 @@ export function InfrastructureChart({ rows }: { rows: IndicatorRow[] }) {
               );
             }}
           />
-          <Legend verticalAlign="top" iconType="square" iconSize={10} wrapperStyle={{ fontSize: 12, paddingBottom: 6 }} />
+          <Legend itemSorter={null} verticalAlign="top" iconType="square" iconSize={10} wrapperStyle={{ fontSize: 12, paddingBottom: 6 }} />
           <Bar dataKey="miniGridSites" name="Mini-grid sites" fill={SERIES.navy} radius={[0, 3, 3, 0]} isAnimationActive={false} />
           <Bar dataKey="solarPublicFacilityProjects" name="Solar public facility projects" fill={SERIES.amber} radius={[0, 3, 3, 0]} isAnimationActive={false} />
         </BarChart>

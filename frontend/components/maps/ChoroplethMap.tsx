@@ -3,7 +3,7 @@
 import type { Feature, FeatureCollection, Geometry } from 'geojson';
 import L, { type Layer, type LeafletMouseEvent, type Path } from 'leaflet';
 import { useEffect, useMemo, useRef } from 'react';
-import { GeoJSON, MapContainer, TileLayer, useMap } from 'react-leaflet';
+import { AttributionControl, GeoJSON, MapContainer, useMap } from 'react-leaflet';
 import { fmtPct } from '@/lib/format';
 import { colorFor, metricDef, type MapMetric } from '@/lib/metrics';
 import type { MapIndicator, StateFeatureProps } from '@/types/api';
@@ -103,20 +103,15 @@ export default function ChoroplethMap({ boundaries, values, metric, selectedStat
   return (
     <MapContainer
       bounds={NIGERIA_BOUNDS}
-      maxBounds={[[1.5, -1.5], [16.5, 18.5]]}
-      minZoom={5}
+      minZoom={4}
       maxZoom={10}
       zoomSnap={0.25}
       scrollWheelZoom={false}
       style={{ height, width: '100%' }}
-      attributionControl
+      attributionControl={false}
     >
-      <TileLayer
-        url="https://{s}.basemaps.cartocdn.com/light_nolabels/{z}/{x}/{y}{r}.png"
-        attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a> · Boundaries: geoBoundaries (GRID3), CC BY 4.0'
-        subdomains="abcd"
-      />
-      <GeoJSON ref={layerRef} data={boundaries} style={styleFor as L.StyleFunction} onEachFeature={onEachFeature as (f: Feature, l: Layer) => void} />
+      <AttributionControl prefix={false} />
+      <GeoJSON ref={layerRef} data={boundaries} attribution="Boundaries: geoBoundaries (GRID3 Nigeria, 2022), CC BY 4.0" style={styleFor as L.StyleFunction} onEachFeature={onEachFeature as (f: Feature, l: Layer) => void} />
       <FitToNigeria />
     </MapContainer>
   );

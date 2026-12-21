@@ -52,9 +52,9 @@ export default function PointMap({ points, outline, context, highlightId, onSele
   return (
     <MapContainer bounds={NIGERIA_BOUNDS} minZoom={5} maxZoom={13} scrollWheelZoom={false} style={{ height, width: '100%' }}>
       <TileLayer
-        url="https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png"
-        attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>'
-        subdomains="abcd"
+        url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
+        attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+        opacity={0.55}
       />
       {context && <GeoJSON data={context} style={contextStyle} interactive={false} />}
       {outline && <GeoJSON key={JSON.stringify(outline).length} data={outline as GeoJSON.GeoJsonObject} style={outlineStyle} interactive={false} />}

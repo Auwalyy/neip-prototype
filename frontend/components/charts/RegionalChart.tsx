@@ -37,7 +37,7 @@ export function RegionalChart({ data }: { data: RegionSummary[] }) {
               );
             }}
           />
-          <Legend iconType="square" iconSize={10} wrapperStyle={{ fontSize: 12, paddingTop: 4 }} />
+          <Legend itemSorter={null} iconType="square" iconSize={10} wrapperStyle={{ fontSize: 12, paddingTop: 4 }} />
           {SERIES_DEFS.map((s) => (
             <Bar key={s.key} dataKey={s.key} name={s.label} fill={s.color} radius={[3, 3, 0, 0]} isAnimationActive={false} />
           ))}
