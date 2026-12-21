@@ -33,7 +33,7 @@ backend/    Express + Prisma API, migrations, seed, tests (Vitest + Supertest)
 frontend/   Next.js App Router app, component tests (Vitest), e2e tests (Playwright)
 data/       NEIP_developer_test_dataset.xlsx and geojson/ (state boundaries, CC BY 4.0)
 docs/       architecture, database schema, API, deployment, data dictionary, user guide
-backend/railway.json   Railway config for the API (database: Neon, see neon.ts)
+docs/deployment.md     Railway (API) + Vercel (frontend) settings; database is Neon (neon.ts)
 DEVELOPMENT_STATUS.md   Progress log and final audit checklist
 ```
 

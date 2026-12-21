@@ -5,6 +5,7 @@ import helmet from 'helmet';
 import { env } from './config/env';
 import { prisma } from './config/prisma';
 import { errorHandler, notFound } from './middleware/errors';
+import { logger } from './utils/logger';
 import { apiLimiter, checkOrigin } from './middleware/security';
 import { adminRouter } from './routes/admin.routes';
 import { authRouter } from './routes/auth.routes';
@@ -32,7 +33,9 @@ export function createApp() {
     try {
       await prisma.$queryRaw`SELECT 1`;
       res.json({ status: 'ok', database: 'connected', postgis: await postgisVersion(), time: new Date().toISOString() });
-    } catch {
+    } catch (err) {
+      // Logged (not returned) so a failing platform health check shows its cause in the deploy logs.
+      logger.error('Health check: database unreachable', { error: (err as Error)?.message?.split('\n').slice(-3).join(' ') });
       res.status(503).json({ status: 'degraded', database: 'unreachable' });
     }
   });

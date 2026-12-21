@@ -6,6 +6,8 @@
 generator client {
   provider        = "prisma-client-js"
   previewFeatures = ["postgresqlExtensions"]
+  // native = this machine; debian-openssl-3.0.x = Railway (Railpack, Debian 13 / OpenSSL 3)
+  binaryTargets   = ["native", "debian-openssl-3.0.x"]
 }
 
 datasource db {

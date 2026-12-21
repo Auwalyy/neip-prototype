@@ -65,7 +65,7 @@ Legend:
 
 ### Documentation and deployment
 - ☑️ README, plus `docs/` architecture, database schema, API, deployment, data dictionary and user guide.
-- ☑️ `backend/railway.json` (API on Railway: build, pre-deploy migrations, health check); Vercel steps in `docs/deployment.md`.
+- ☑️ Railway (API) and Vercel (frontend) settings documented in `docs/deployment.md`. The Railway service `neip-api` was created by the user; its domain is `neip-api-production.up.railway.app`.
 - ✅ **Database on Neon** (project `wild-rain-59500618`, branch `production`, PostgreSQL 17.12 + PostGIS 3.5.7): migrated and seeded on 21 Dec. Production builds of the API and frontend were run against it with local Postgres stopped: `/health` reports PostGIS 3.5.7, and e2e passed 21/21, including the admin upload → import → delete.
 - ⚙️ **Deployment to Vercel and Railway: not performed.** No public URL exists. Needs your Vercel and Railway accounts plus the secrets listed below.
 - ❌ Production URLs: to be recorded here after deployment.
@@ -84,7 +84,7 @@ Legend:
 | Railway (API) | `CORS_ORIGINS` | Your Vercel URL |
 | Railway (API) | `JWT_SECRET`, `NODE_ENV=production`, `TRUST_PROXY=2` | Secret: ≥ 32 random characters |
 | Railway (API) | `DATABASE_URL`, `DATABASE_URL_UNPOOLED` | Neon pooled and direct URLs (in `<repo>/.env.local` after `neon deploy`) |
-| Vercel (frontend) | `BACKEND_URL` | `https://<your-api>.up.railway.app` |
+| Vercel (frontend) | `BACKEND_URL` | `https://neip-api-production.up.railway.app` |
 
 ## Repository hygiene
 - `backend/node_modules` (15,597 files) was committed in an earlier commit (`27b1289 setup backend`) even though `.gitignore` excludes it. Untrack it with `git rm -r --cached backend/node_modules` and commit. The files stay in git history (`.git` is about 84 MB) unless the history is rewritten.

@@ -19,3 +19,19 @@ const files = [path.join(backendDir, '.env')];
 if (!isTest) files.unshift(path.resolve(backendDir, '../.env.local'));
 
 config({ path: files, quiet: true });
+
+/**
+ * Hosting dashboards store values literally, so a value pasted from a .env file
+ * with its quotes ("postgresql://…") or a trailing space would fail validation
+ * and stop the API at startup. Normalise the values this app reads.
+ */
+const KEYS = [
+  'DATABASE_URL', 'DATABASE_URL_UNPOOLED', 'TEST_DATABASE_URL', 'JWT_SECRET', 'JWT_EXPIRES_IN',
+  'CORS_ORIGINS', 'COOKIE_SAMESITE', 'NODE_ENV', 'PORT', 'TRUST_PROXY', 'MAX_UPLOAD_MB',
+];
+for (const key of KEYS) {
+  const value = process.env[key];
+  if (value === undefined) continue;
+  const cleaned = value.trim().replace(/^(['"])(.*)\1$/s, '$2').trim();
+  if (cleaned !== value) process.env[key] = cleaned;
+}
