@@ -12,13 +12,13 @@ NEIP is a monorepo with two deployable applications and a shared `data/` folder.
                       │  • rewrites /api/v1/* and /health → BACKEND_URL         │
                       └───────────────────────────┬─────────────────────────────┘
                                                   │ HTTPS (server-to-server)
-                      ┌──────────────────────── Render ─────────────────────────┐
+                      ┌──────────────────────── Railway ────────────────────────┐
                       │ Express 5 API (/api/v1)                                 │
                       │  helmet · CORS · rate limits · origin check · Zod       │
                       │  routes → controllers → services → Prisma / $queryRaw   │
                       └───────────────────────────┬─────────────────────────────┘
                                                   │
-                      ┌───────────────── PostgreSQL 17 + PostGIS 3 ─────────────┐
+                      ┌───────────────── PostgreSQL 17 + PostGIS 3 (Neon) ──────┐
                       │ states.boundary_geometry  geometry(MultiPolygon,4326)   │
                       │ energy_projects.location  geometry(Point,4326)  (GiST)  │
                       └─────────────────────────────────────────────────────────┘
@@ -26,7 +26,7 @@ NEIP is a monorepo with two deployable applications and a shared `data/` folder.
 
 ### Why a same-origin proxy
 
-The admin session is an **httpOnly, SameSite=Lax** cookie (`neip_session`) that holds a signed JWT. If the browser called the Render API directly, the cookie would be third-party, and modern browsers block or partition those. Next.js rewrites keep every browser request on the frontend origin. So:
+The admin session is an **httpOnly, SameSite=Lax** cookie (`neip_session`) that holds a signed JWT. If the browser called the Railway API directly, the cookie would be third-party, and modern browsers block or partition those. Next.js rewrites keep every browser request on the frontend origin. So:
 
 - no CORS preflights in normal use;
 - the cookie is first-party and invisible to JavaScript (XSS cannot read it);

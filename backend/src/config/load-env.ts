@@ -5,7 +5,7 @@
  *     DATABASE_URL (pooled, runtime) and DATABASE_URL_UNPOOLED (direct, migrations).
  *  2. backend/.env      — app settings and secrets (JWT, CORS, initial admin, test DB).
  *
- * Earlier files win over later ones, and real environment variables (Render, CI)
+ * Earlier files win over later ones, and real environment variables (Railway, CI)
  * win over both. In test mode the Neon file is never read, so the test suite —
  * which truncates its database — can only reach TEST_DATABASE_URL.
  */

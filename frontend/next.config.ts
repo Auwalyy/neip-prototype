@@ -3,7 +3,7 @@ import type { NextConfig } from 'next';
 /**
  * The browser always calls the API on the same origin (/api/v1/...). Next.js
  * proxies those requests to the Express backend, so the admin session cookie
- * is first-party (no third-party-cookie or CORS issues between Vercel and Render).
+ * is first-party (no third-party-cookie or CORS issues between Vercel and the API host).
  */
 const BACKEND_URL = (process.env.BACKEND_URL ?? 'http://localhost:4000').replace(/\/$/, '');
 

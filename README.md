@@ -19,7 +19,7 @@ A data-driven platform for exploring electricity access, grid reliability, clean
 ## Architecture in one picture
 
 ```
-Browser ──► Next.js 15 (Vercel)  ──/api/v1/* rewrite──►  Express 5 API (Render)  ──►  PostgreSQL 17 + PostGIS
+Browser ──► Next.js 15 (Vercel)  ──/api/v1/* rewrite──►  Express 5 API (Railway)  ──►  PostgreSQL 17 + PostGIS
             React 19, Tailwind 4,                          Zod, JWT, Prisma 6,          geometry(MultiPolygon,4326)
             Recharts, React Leaflet                        ExcelJS, PapaParse           geometry(Point,4326), GiST
 ```
@@ -33,7 +33,7 @@ backend/    Express + Prisma API, migrations, seed, tests (Vitest + Supertest)
 frontend/   Next.js App Router app, component tests (Vitest), e2e tests (Playwright)
 data/       NEIP_developer_test_dataset.xlsx and geojson/ (state boundaries, CC BY 4.0)
 docs/       architecture, database schema, API, deployment, data dictionary, user guide
-render.yaml Render Blueprint for the API + database
+backend/railway.json   Railway config for the API (database: Neon, see neon.ts)
 DEVELOPMENT_STATUS.md   Progress log and final audit checklist
 ```
 
@@ -85,7 +85,7 @@ Latest results are recorded in [DEVELOPMENT_STATUS.md](DEVELOPMENT_STATUS.md).
 - [Architecture](docs/architecture.md)
 - [Database schema](docs/database-schema.md)
 - [API documentation](docs/api-documentation.md)
-- [Deployment (Vercel + Render)](docs/deployment.md)
+- [Deployment (Vercel + Railway + Neon)](docs/deployment.md)
 - [Data dictionary](docs/data-dictionary.md)
 - [User guide](docs/user-guide.md)
 
