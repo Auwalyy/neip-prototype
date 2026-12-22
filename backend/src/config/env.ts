@@ -32,7 +32,8 @@ if (!parsed.success) {
 export const env = {
   ...parsed.data,
   isProduction: parsed.data.NODE_ENV === 'production',
-  corsOrigins: parsed.data.CORS_ORIGINS.split(',').map((s) => s.trim()).filter(Boolean),
+  // Browsers send Origin without a path or trailing slash; normalise pasted values to match.
+  corsOrigins: parsed.data.CORS_ORIGINS.split(',').map((s) => s.trim().replace(/^['"]|['"]$/g, '').replace(/\/+$/, '')).filter(Boolean),
   maxUploadBytes: Math.round(parsed.data.MAX_UPLOAD_MB * 1024 * 1024),
 };
 
