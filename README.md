@@ -10,6 +10,7 @@ A data-driven platform for exploring electricity access, grid reliability, clean
 | Area | Highlights |
 
 | Public dashboard (`/`) | Population-weighted national KPIs; an interactive Leaflet choropleth of 37 state boundaries (access, reliability or clean cooking) with legend, tooltips, selection and a detail panel; distribution, rankings, regional comparison, recent projects and a provenance panel; year and zone filters. |
+| Insights (`/insights`) | Generated key findings with "what to do" recommendations; a state priority ranking with transparent score breakdowns; an action map that sorts states into off-grid-first, extend-grid, fix-reliability or sustain; need versus project pipeline. The Overview and every state profile show the relevant recommendations. |
 | State Intelligence (`/states`, `/states/:id`) | Search, zone filter, sort, side-by-side comparison of up to 6 states, and state profiles. Profiles show PostGIS boundary area, national ranks and indicator history. |
 | Project Explorer (`/projects`) | Search and filters by state, type, status and year; a point map; and project detail with a PostGIS check that the project's point lies inside its state. |
 | Analytics (`/analytics`) | Six Recharts charts, each with a chart/table toggle, plus year, state, zone and sort filters. |

@@ -5,6 +5,8 @@ import { idList, optText, optionalInt, order, pagination, year } from './common'
 
 export const overviewQuery = z.object({ year: year.optional(), regionId: optionalInt });
 
+export const insightsQuery = z.object({ year: year.optional(), regionId: optionalInt, stateId: optionalInt });
+
 export const indicatorsQuery = z.object({
   year: year.optional(),
   regionId: optionalInt,

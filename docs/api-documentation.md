@@ -60,6 +60,25 @@ It also returns:
 
 **Weighting:** `Σ(population × pct) / Σ population`, over the states that report both values.
 
+### Insights
+`GET /insights?year=&regionId=&stateId=`
+
+Turns indicators and project records into decisions. Everything is rule-based and deterministic (`src/services/insights.ts`, unit-tested).
+
+| Field | Content |
+|---|---|
+| `benchmarks` | National population-weighted access, reliability, clean cooking and tariff; infrastructure per million people without access; total people without access |
+| `rankedStates` | Number of states with a priority score (ranks run from 1 to this) |
+| `findings[]` | Plain-language findings sorted by severity (`critical` → `warning` → `info`): `headline`, `detail` (with the numbers), `recommendation`, a headline `metric`, and a `link` to the evidence |
+| `segments[]` | Intervention types with state counts and people without access: `OFF_GRID_FIRST`, `EXTEND_GRID`, `IMPROVE_RELIABILITY`, `SUSTAIN` (and `INSUFFICIENT_DATA` if any) |
+| `states[]` | Per state: `rank`, `score` (0–100), `tier` (`VERY_HIGH`…`LOWER`, by quartile), score `components`, `segment`, `actions[]` (`title`, `rationale` citing the triggering numbers, `severity`), project counts by status, `completeness` |
+| `method` | The scoring formula, weights, tier and segment rules, and caveats, as text for display |
+
+- **Scope:** `regionId` limits the output to one zone, and `stateId` to one state (findings are then omitted). Scores, ranks and benchmarks are always computed nationally, so ranks stay comparable.
+- **Priority score:** weighted need components: people without access 35%, access gap 25%, reliability gap 15%, clean-cooking gap 10%, infrastructure gap 15%. Missing inputs are dropped and the remaining weights rescaled.
+- **Segments:** set by comparing each state's access and reliability with the national averages.
+- **Action rules:** intervention type; reliability more than 15 points below the zone average; clean cooking more than 10 points below the national figure, or at least 25 points below the state's own access; bottom-quartile infrastructure with above-median need; a tariff more than 15% above the national figure with below-average reliability; high-priority states with no active projects; project records that need verification.
+
 ### States and indicators
 | Method & path | Query | Description |
 |---|---|---|

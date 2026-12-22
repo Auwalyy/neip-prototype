@@ -15,6 +15,7 @@ test.describe('public dashboard', () => {
     await page.goto('/');
     const nav = page.getByRole('navigation', { name: 'Main' });
     for (const [label, heading] of [
+      ['Insights', 'Insights & priorities'],
       ['State Intelligence', 'State Intelligence'],
       ['Energy Projects', 'Energy Project Explorer'],
       ['Analytics', 'Analytics'],
@@ -90,5 +91,48 @@ test.describe('public dashboard', () => {
     await page.getByLabel('States', { exact: true }).selectOption({ label: 'Kano' });
     await page.getByLabel('States', { exact: true }).selectOption({ label: 'Lagos' });
     await expect(page.getByText('Showing 2 selected states').first()).toBeVisible();
+  });
+
+  test('insights explain where to act and why, consistent with the API', async ({ page }) => {
+    const api = (await (await page.request.get('/api/v1/insights')).json()).data;
+    await page.goto('/insights');
+    await expect(page.getByRole('heading', { level: 1, name: 'Insights & priorities' })).toBeVisible();
+    // Findings: one card per generated finding, each with a recommendation.
+    await expect(page.getByRole('article')).toHaveCount(api.findings.length);
+    await expect(page.getByRole('article').first()).toContainText('What to do:');
+    // Priority ranking: the top state matches the API, and its breakdown is open with actions.
+    const top = api.states[0];
+    const table = page.locator('#priorities table');
+    await expect(table.locator('tbody tr').first()).toContainText(top.stateName);
+    await expect(table).toContainText('Score breakdown');
+    await expect(table).toContainText(top.actions[0].title);
+    // Expanding another state shows its own recommendations.
+    const second = api.states[1];
+    await page.getByRole('button', { name: `Why? ${second.stateName}` }).click();
+    await expect(table).toContainText(second.actions[0].title);
+    // Action map with a table alternative.
+    const map = page.locator('#action-map');
+    await expect(map.locator('.recharts-scatter-symbol').first()).toBeVisible();
+    await map.getByRole('radio', { name: 'Table' }).click();
+    await expect(map.locator('table')).toContainText('Off-grid first');
+    // Zone scope keeps national ranks.
+    await page.getByLabel('Geopolitical zone').selectOption({ label: 'North East' });
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('North East: insights & priorities');
+    await expect(table.locator('tbody tr').filter({ hasText: /^\s*\d+/ })).not.toHaveCount(0);
+  });
+
+  test('overview and state profile surface the recommendations', async ({ page }) => {
+    await page.goto('/');
+    const panel = page.locator('#key-insights');
+    await expect(panel.getByRole('heading', { name: /Key insights: what the data says to do/ })).toBeVisible();
+    await expect(panel.getByRole('article')).toHaveCount(3);
+    await page.getByRole('link', { name: /All insights & priorities/ }).click();
+    await expect(page).toHaveURL(/\/insights/);
+
+    const api = (await (await page.request.get('/api/v1/insights?stateId=24')).json()).data;
+    await page.goto('/states/24');
+    await expect(page.getByRole('heading', { name: 'Recommended actions' })).toBeVisible();
+    await expect(page.getByText(`#${api.states[0].rank}`, { exact: true })).toBeVisible();
+    if (api.states[0].actions.length) await expect(page.getByText(api.states[0].actions[0].title)).toBeVisible();
   });
 });

@@ -21,6 +21,22 @@
    - Each chart has a **Table** toggle for exact values. It is also accessible to screen readers.
 5. **Data provenance:** where each dataset came from, how it was produced, when it was imported, and its demo or verified status.
 
+### Insights (`/insights`)
+This page answers "where should we act first, and what should we do there?"
+- **Key findings:** generated statements such as "5 states hold 28.7% of people without electricity", sorted from *Act now* to *Note*. Each card shows the evidence, a **What to do** recommendation, and a link to the supporting view.
+- **Where to act first:** every state ranked by a priority score from 0 to 100. Select **Why?** to see the score broken into its five parts (people without access, access, reliability, clean cooking and infrastructure gaps) and the recommended actions, each with the numbers that triggered it.
+- **Action map:** states plotted by access and reliability, split at the national averages into four intervention types:
+  - **Off-grid first:** low access and an unreliable grid.
+  - **Extend grid:** low access but a reliable grid.
+  - **Fix reliability:** well connected, but unreliable supply.
+  - **Sustain:** at or above average on both.
+
+  Bubble size shows people without access. **Table** lists each segment and its states.
+- **Need versus pipeline:** high-priority states with their installed mini-grid and solar coverage and their projects by status. Red flags mark *No active projects* or *Thin coverage*.
+- **Zone filter:** limits the page to one zone. Ranks stay national.
+
+The Overview page shows the three most urgent findings, and every state profile has a **Recommended actions** panel. These are rule-based screening results for deciding where to look first, not feasibility studies. With demonstration data they are illustrative only.
+
 ### State Intelligence (`/states`)
 - Search by name, filter by zone, and sort by any indicator column. Missing values sort last and show as "No data".
 - Tick **Compare** on up to six states to see them side by side against the national benchmark. The address bar updates, so you can share the comparison link.

@@ -359,3 +359,70 @@ export interface ImportResult {
   warnings: number;
   status: UploadStatus;
 }
+
+// ─── Insights ────────────────────────────────────────────────────────────────
+
+export type InsightSegment = 'OFF_GRID_FIRST' | 'EXTEND_GRID' | 'IMPROVE_RELIABILITY' | 'SUSTAIN' | 'INSUFFICIENT_DATA';
+export type PriorityTier = 'VERY_HIGH' | 'HIGH' | 'MODERATE' | 'LOWER';
+export type InsightSeverity = 'critical' | 'warning' | 'info';
+
+export interface InsightAction {
+  id: string;
+  title: string;
+  rationale: string;
+  severity: InsightSeverity;
+}
+
+export interface StateInsight {
+  stateId: number;
+  stateName: string;
+  regionId: number;
+  regionCode: string;
+  regionName: string;
+  rank: number;
+  score: number | null;
+  tier: PriorityTier | null;
+  components: { scale: number | null; access: number | null; reliability: number | null; cooking: number | null; infrastructure: number | null };
+  populationMillions: number | null;
+  unservedMillions: number | null;
+  electricityAccessPct: number | null;
+  gridSupplyReliabilityPct: number | null;
+  cleanCookingAccessPct: number | null;
+  averageTariffNgnKwh: number | null;
+  infraPerMillionUnserved: number | null;
+  segment: InsightSegment;
+  actions: InsightAction[];
+  projects: { total: number; operational: number; underConstruction: number; planned: number; needsVerification: number };
+  completeness: number;
+}
+
+export interface InsightFinding {
+  id: string;
+  kind: 'concentration' | 'regional' | 'segment' | 'reliability' | 'cooking' | 'investment' | 'pipeline';
+  severity: InsightSeverity;
+  headline: string;
+  detail: string;
+  recommendation: string;
+  metric: { label: string; value: string };
+  link: { href: string; label: string };
+}
+
+export interface Insights {
+  year: number;
+  regionId: number | null;
+  scope: string;
+  rankedStates: number;
+  benchmarks: {
+    electricityAccessPct: number | null;
+    gridSupplyReliabilityPct: number | null;
+    cleanCookingAccessPct: number | null;
+    averageTariffNgnKwh: number | null;
+    infraPerMillionUnserved: number | null;
+    unservedMillions: number;
+  };
+  findings: InsightFinding[];
+  segments: { segment: InsightSegment; label: string; description: string; stateCount: number; unservedMillions: number; states: string[] }[];
+  states: StateInsight[];
+  method: { priorityScore: string; weights: Record<string, number>; tiers: string; segments: string; caveat: string };
+  provenance: { containsDemoData: boolean; dataStatusLabels: string[] };
+}

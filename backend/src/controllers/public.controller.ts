@@ -6,6 +6,7 @@ import * as states from '../services/state.service';
 import * as projects from '../services/project.service';
 import * as meta from '../services/meta.service';
 import * as geo from '../services/geo.service';
+import * as insights from '../services/insights.service';
 import type * as v from '../validators/public.validators';
 import type { idParam } from '../validators/common';
 
@@ -131,4 +132,9 @@ export async function mapProjects(_req: Request, res: Response) {
       properties: { id: p.id, projectId: p.project_id, projectName: p.project_name, projectType: p.project_type, status: p.status, stateName: p.state_name, capacityKw: p.capacity_kw },
     })),
   });
+}
+
+export async function getInsights(_req: Request, res: Response) {
+  const q = res.locals.query as Q<typeof v.insightsQuery>;
+  sendData(res, await insights.getInsights(q));
 }

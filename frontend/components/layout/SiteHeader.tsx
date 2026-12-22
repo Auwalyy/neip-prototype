@@ -1,6 +1,6 @@
 'use client';
 
-import { Menu, X } from 'lucide-react';
+import { BarChart3, Info, LayoutDashboard, Lightbulb, Map as MapIcon, Menu, X, Zap, type LucideIcon } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
@@ -8,12 +8,13 @@ import { cn } from '@/lib/cn';
 import { DatasetStatus } from './DatasetStatus';
 import { YearSelector } from './YearSelector';
 
-export const NAV_ITEMS = [
-  { href: '/', label: 'Overview' },
-  { href: '/states', label: 'State Intelligence' },
-  { href: '/projects', label: 'Energy Projects' },
-  { href: '/analytics', label: 'Analytics' },
-  { href: '/about', label: 'About & Methodology' },
+export const NAV_ITEMS: { href: string; label: string; icon: LucideIcon }[] = [
+  { href: '/', label: 'Overview', icon: LayoutDashboard },
+  { href: '/insights', label: 'Insights', icon: Lightbulb },
+  { href: '/states', label: 'State Intelligence', icon: MapIcon },
+  { href: '/projects', label: 'Energy Projects', icon: Zap },
+  { href: '/analytics', label: 'Analytics', icon: BarChart3 },
+  { href: '/about', label: 'About & Methodology', icon: Info },
 ];
 
 export function isActive(pathname: string, href: string) {
@@ -22,14 +23,20 @@ export function isActive(pathname: string, href: string) {
 
 function Wordmark() {
   return (
-    <Link href="/" className="flex items-center gap-2.5 text-white" aria-label="NEIP — Nigeria Energy Intelligence Platform, home">
-      <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden>
-        <rect x="0.5" y="0.5" width="25" height="25" rx="4" fill="none" stroke="#7fb59a" />
+    <Link
+      href="/"
+      className="group flex min-w-0 items-center gap-3 rounded-[4px] text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
+      aria-label="NEIP — Nigeria Energy Intelligence Platform, home"
+    >
+      <svg width="30" height="30" viewBox="0 0 26 26" className="shrink-0" aria-hidden>
+        <rect x="0.5" y="0.5" width="25" height="25" rx="5" fill="#12305a" stroke="#7fb59a" />
         <path d="M7 19V7l6 8V7M15 19h4M15 13h3M15 7h4" stroke="#fff" strokeWidth="1.8" fill="none" strokeLinecap="square" />
       </svg>
-      <span className="flex flex-col leading-none">
-        <span className="text-[0.9375rem] font-semibold tracking-wide">NEIP</span>
-        <span className="mt-0.5 hidden text-[0.6875rem] text-navy-100 sm:block">Nigeria Energy Intelligence Platform</span>
+      <span className="flex min-w-0 flex-col leading-tight">
+        <span className="text-base font-semibold tracking-[0.08em]">NEIP</span>
+        <span className="hidden truncate text-[0.6875rem] tracking-wide text-navy-100/75 sm:block">
+          Nigeria Energy Intelligence Platform
+        </span>
       </span>
     </Link>
   );
@@ -41,34 +48,20 @@ export function SiteHeader() {
   useEffect(() => setOpen(false), [pathname]);
 
   return (
-    <header className="sticky top-0 z-[1000] bg-navy-900 text-white">
-      <div className="mx-auto flex h-14 max-w-[1400px] items-center justify-between gap-4 px-4 sm:px-6">
+    <header className="sticky top-0 z-[1000] bg-navy-900 text-white shadow-[0_1px_0_rgba(255,255,255,0.06),0_6px_16px_-10px_rgba(8,22,39,0.6)]">
+      {/* Tier 1: identity and data context */}
+      <div className="mx-auto flex h-16 max-w-[1400px] items-center justify-between gap-4 px-4 sm:px-6">
         <Wordmark />
-        <nav aria-label="Main" className="hidden lg:block">
-          <ul className="flex items-center gap-1">
-            {NAV_ITEMS.map((item) => (
-              <li key={item.href}>
-                <Link
-                  href={item.href}
-                  aria-current={isActive(pathname, item.href) ? 'page' : undefined}
-                  className={cn(
-                    'rounded-[3px] px-3 py-1.5 text-[0.8125rem] font-medium transition-colors',
-                    isActive(pathname, item.href) ? 'bg-navy-700 text-white' : 'text-navy-100 hover:bg-navy-800 hover:text-white',
-                  )}
-                >
-                  {item.label}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </nav>
-        <div className="hidden items-center gap-4 md:flex">
+
+        <div className="hidden shrink-0 items-center gap-3 md:flex">
           <DatasetStatus />
+          <span className="h-6 w-px bg-white/15" aria-hidden />
           <YearSelector />
         </div>
+
         <button
           type="button"
-          className="rounded-[3px] p-1.5 text-white hover:bg-navy-800 lg:hidden"
+          className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-[6px] text-white transition-colors hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-white md:hidden"
           aria-expanded={open}
           aria-controls="mobile-nav"
           aria-label={open ? 'Close menu' : 'Open menu'}
@@ -77,23 +70,62 @@ export function SiteHeader() {
           {open ? <X className="h-5 w-5" aria-hidden /> : <Menu className="h-5 w-5" aria-hidden />}
         </button>
       </div>
-      {open && (
-        <div id="mobile-nav" className="border-t border-navy-800 bg-navy-900 lg:hidden">
-          <nav aria-label="Mobile" className="mx-auto max-w-[1400px] px-4 py-2 sm:px-6">
-            <ul className="flex flex-col">
-              {NAV_ITEMS.map((item) => (
-                <li key={item.href}>
+
+      {/* Tier 2: section navigation; labels never wrap, the row scrolls if space runs out */}
+      <div className="hidden border-t border-white/10 bg-navy-950/60 md:block">
+        <nav aria-label="Main" className="mx-auto max-w-[1400px] px-2 sm:px-4">
+          <ul className="no-scrollbar flex items-stretch gap-1 overflow-x-auto">
+            {NAV_ITEMS.map(({ href, label, icon: Icon }) => {
+              const active = isActive(pathname, href);
+              return (
+                <li key={href} className="shrink-0">
                   <Link
-                    href={item.href}
-                    aria-current={isActive(pathname, item.href) ? 'page' : undefined}
-                    className={cn('block rounded-[3px] px-3 py-2.5 text-sm', isActive(pathname, item.href) ? 'bg-navy-700 font-medium' : 'text-navy-100 hover:bg-navy-800')}
+                    href={href}
+                    aria-current={active ? 'page' : undefined}
+                    className={cn(
+                      'relative flex h-12 items-center gap-2 whitespace-nowrap px-3.5 text-[0.8125rem] font-medium tracking-[0.01em] transition-colors',
+                      'focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-white',
+                      'after:absolute after:inset-x-3 after:bottom-0 after:h-[3px] after:rounded-t-full after:transition-colors',
+                      active
+                        ? 'text-white after:bg-[#7fb59a]'
+                        : 'text-navy-100/75 after:bg-transparent hover:text-white hover:after:bg-white/25',
+                    )}
                   >
-                    {item.label}
+                    <Icon className={cn('h-4 w-4 shrink-0', active ? 'text-[#7fb59a]' : 'opacity-80')} aria-hidden />
+                    {label}
                   </Link>
                 </li>
-              ))}
+              );
+            })}
+          </ul>
+        </nav>
+      </div>
+
+      {/* Mobile menu */}
+      {open && (
+        <div id="mobile-nav" className="border-t border-white/10 bg-navy-900 md:hidden">
+          <nav aria-label="Mobile" className="mx-auto max-w-[1400px] px-3 py-3">
+            <ul className="flex flex-col gap-0.5">
+              {NAV_ITEMS.map(({ href, label, icon: Icon }) => {
+                const active = isActive(pathname, href);
+                return (
+                  <li key={href}>
+                    <Link
+                      href={href}
+                      aria-current={active ? 'page' : undefined}
+                      className={cn(
+                        'flex items-center gap-3 rounded-[6px] border-l-[3px] px-3 py-3 text-sm',
+                        active ? 'border-[#7fb59a] bg-white/10 font-medium text-white' : 'border-transparent text-navy-100 hover:bg-white/5 hover:text-white',
+                      )}
+                    >
+                      <Icon className={cn('h-4 w-4 shrink-0', active ? 'text-[#7fb59a]' : 'opacity-80')} aria-hidden />
+                      {label}
+                    </Link>
+                  </li>
+                );
+              })}
             </ul>
-            <div className="mt-2 flex flex-col gap-3 border-t border-navy-800 px-3 py-3 md:hidden">
+            <div className="mt-3 flex flex-col items-start gap-3 border-t border-white/10 px-3 pt-4 pb-1">
               <DatasetStatus />
               <YearSelector id="reporting-year-mobile" />
             </div>

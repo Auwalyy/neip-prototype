@@ -203,3 +203,11 @@
     animation: none !important;
   }
 }
+
+/* Horizontal scrollers (header nav) without a visible scrollbar; still scrollable by touch, wheel and keyboard. */
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}

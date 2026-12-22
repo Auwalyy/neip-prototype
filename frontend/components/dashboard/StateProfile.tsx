@@ -12,6 +12,7 @@ import { Panel } from '@/components/shared/Panel';
 import { StatCard } from '@/components/shared/StatCard';
 import { EmptyBlock, ErrorBlock, LoadingBlock } from '@/components/shared/StateMessage';
 import { usePlatformData } from '@/context/DataContext';
+import { StateActionsPanel } from '@/components/insights/StateActionsPanel';
 import { useApi } from '@/hooks/useApi';
 import { useGeoJson } from '@/hooks/useGeoJson';
 import { fmtKw, fmtMillions, fmtNumber, fmtPct, fmtTariff, plural } from '@/lib/format';
@@ -74,6 +75,8 @@ export function StateProfile({ id }: { id: string }) {
       ) : (
         <EmptyBlock title={`No indicator record for ${s.name} in ${s.year ?? 'the selected year'}`}>Missing values are not estimated or filled in.</EmptyBlock>
       )}
+
+      {ind && <StateActionsPanel stateId={s.id} year={year} />}
 
       <div className="grid gap-6 xl:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
         <Panel title="Boundary and project locations" description="State boundary (PostGIS) with project points located inside it." bodyClassName="p-0" footer={<StatusLegend />}>

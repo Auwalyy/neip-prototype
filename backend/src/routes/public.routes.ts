@@ -10,6 +10,7 @@ publicRouter.get('/meta', c.getMeta);
 publicRouter.get('/meta/data-dictionary', c.dataDictionary);
 publicRouter.get('/dashboard/overview', validate('query', v.overviewQuery), c.overview);
 publicRouter.get('/regions', c.regions);
+publicRouter.get('/insights', validate('query', v.insightsQuery), c.getInsights);
 
 publicRouter.get('/states', validate('query', v.statesQuery), c.listStates);
 publicRouter.get('/states/:id', validate('params', idParam), validate('query', v.stateDetailQuery), c.getState);

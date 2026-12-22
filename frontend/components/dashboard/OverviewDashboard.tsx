@@ -5,6 +5,7 @@ import { useState } from 'react';
 import { ChartFrame } from '@/components/charts/ChartFrame';
 import { DistributionChart, DistributionTable } from '@/components/charts/DistributionChart';
 import { RegionalChart, RegionalTable } from '@/components/charts/RegionalChart';
+import { KeyInsightsPanel } from '@/components/insights/KeyInsightsPanel';
 import { MapExplorer } from '@/components/maps/MapExplorer';
 import { PageHeader } from '@/components/shared/PageHeader';
 import { Panel } from '@/components/shared/Panel';
@@ -65,6 +66,8 @@ export function OverviewDashboard() {
               </p>
             )}
           </section>
+
+          <KeyInsightsPanel year={year} regionId={regionId} />
 
           <MapExplorer year={year} />
 

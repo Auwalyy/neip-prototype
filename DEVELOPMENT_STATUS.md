@@ -9,12 +9,12 @@ Last updated: **21 Dec 2026**. Deadline: 26 Dec 2026, 12:00.
 | Backend typecheck | `cd backend && npx tsc --noEmit` | ✅ clean |
 | Backend lint | `npm run lint` | ✅ 0 problems |
 | Backend build | `npx tsc -p tsconfig.build.json` (`npm run build` = `prisma generate` + this) | ✅ |
-| Backend tests | `npm test` (real PostGIS `neip_test` database) | ✅ **90 / 90** (4 files: 34 validation, 8 aggregation, 7 parser, 41 API integration) |
+| Backend tests | `npm test` (real PostGIS `neip_test` database) | ✅ **102 / 102** (5 files: 34 validation, 8 aggregation, 7 parser, 10 insights, 43 API integration) |
 | Frontend typecheck | `cd frontend && npx tsc --noEmit` | ✅ clean |
 | Frontend lint | `npm run lint` (`eslint .`) | ✅ 0 problems |
 | Frontend unit/component tests | `npm test` | ✅ **16 / 16** |
-| Frontend production build | `npm run build` | ✅ 13 routes compiled; smoke-tested with `next start`: pages 200, `/admin` → 307 to login, API proxy 200 |
-| End-to-end | `E2E_ADMIN_PASSWORD=… npm run test:e2e` | ✅ **21 / 21** (desktop: 8 public + 2 admin; Pixel 7: 8 page-overflow checks, mobile menu, mobile map, admin pages overflow) |
+| Frontend production build | `npm run build` | ✅ 14 routes compiled; smoke-tested with `next start`: pages 200, `/admin` → 307 to login, API proxy 200 |
+| End-to-end | `E2E_ADMIN_PASSWORD=… npm run test:e2e` | ✅ **24 / 24** (desktop: 10 public incl. insights + 2 admin; Pixel 7: 9 page-overflow checks, mobile menu, mobile map, admin pages overflow) |
 | Visual review | Playwright screenshots at 1440 px and 390 px of every public and admin page | ✅ no horizontal overflow, no console errors |
 
 Environment used: Windows 11, Node 26.8, PostgreSQL 17.6 with PostGIS 3.7.0, Chromium (Playwright). Other browsers have not been tested.
@@ -46,6 +46,7 @@ Legend:
 - ✅ State Intelligence: search, zone filter, sort, compare up to 6 (shareable URL), state profile.
 - ✅ Project explorer: search, filters for state, type, status and year, pagination, map, detail with PostGIS check.
 - ☑️ About and methodology page with the data dictionary.
+- ✅ **Insights and recommendations** (`/insights`, `GET /api/v1/insights`), added 22 Dec. Rule-based key findings with recommendations; priority score and tier per state with breakdown; intervention segments (action map); per-state actions citing the triggering numbers; need versus project pipeline. Overview "Key insights" panel and state-profile "Recommended actions". Tests: 10 unit + 2 integration + 3 e2e.
 
 ### Admin
 - ✅ JWT httpOnly-cookie login and logout (with token revocation), Administrator and Analyst roles, no public registration. Initial admin created by the seed; more via the `admin:create` CLI.
@@ -67,8 +68,9 @@ Legend:
 - ☑️ README, plus `docs/` architecture, database schema, API, deployment, data dictionary and user guide.
 - ☑️ Railway (API) and Vercel (frontend) settings documented in `docs/deployment.md`. The Railway service `neip-api` was created by the user; its domain is `neip-api-production.up.railway.app`.
 - ✅ **Database on Neon** (project `wild-rain-59500618`, branch `production`, PostgreSQL 17.12 + PostGIS 3.5.7): migrated and seeded on 21 Dec. Production builds of the API and frontend were run against it with local Postgres stopped: `/health` reports PostGIS 3.5.7, and e2e passed 21/21, including the admin upload → import → delete.
-- ⚙️ **Deployment to Vercel and Railway: not performed.** No public URL exists. Needs your Vercel and Railway accounts plus the secrets listed below.
-- ❌ Production URLs: to be recorded here after deployment.
+- ✅ **API live on Railway:** https://neip-api-production.up.railway.app. Verified 21 Dec: `/health` → connected, PostGIS 3.5.7 (Neon); overview KPIs and 37 map boundaries; PostGIS area and point-in-state checks; admin login → `/auth/me` (ADMIN) → logout → token rejected (401); admin without login 401; cross-site POST 403; helmet CSP and HSTS headers present.
+- ⚙️ **Frontend on Vercel: not deployed yet.** Set `BACKEND_URL=https://neip-api-production.up.railway.app`, then add the Vercel URL to Railway's `CORS_ORIGINS`.
+- Production URLs: API https://neip-api-production.up.railway.app · Frontend: to be recorded after the Vercel deploy.
 
 ### Known limitations and suggested next steps
 1. Rate limits are kept in memory, per API instance. Use a shared store if the API is scaled horizontally.

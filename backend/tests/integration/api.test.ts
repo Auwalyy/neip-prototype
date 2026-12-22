@@ -389,6 +389,46 @@ describe('public API reflects imported data', () => {
     await request(app).get('/api/v1/projects/NOPE-1').expect(404);
   });
 
+  it('turns indicators and projects into ranked priorities, segments and findings', async () => {
+    const res = await request(app).get('/api/v1/insights?year=2025').expect(200);
+    const d = res.body.data;
+    expect(d.states).toHaveLength(37);
+    expect(d.states[0].rank).toBe(1);
+    const scores = d.states.map((s: { score: number }) => s.score);
+    expect(scores).toEqual([...scores].sort((a, b) => b - a));
+    expect(d.segments.reduce((n: number, s: { stateCount: number }) => n + s.stateCount, 0)).toBe(37);
+    expect(d.findings.length).toBeGreaterThanOrEqual(3);
+    for (const f of d.findings) expect(f).toMatchObject({ headline: expect.any(String), recommendation: expect.any(String) });
+    expect(d.provenance.containsDemoData).toBe(true);
+
+    // Segment rule matches the stored numbers and the national benchmark.
+    const s = d.states.find((x: { segment: string }) => x.segment === 'OFF_GRID_FIRST');
+    expect(s.electricityAccessPct).toBeLessThan(d.benchmarks.electricityAccessPct);
+    expect(s.gridSupplyReliabilityPct).toBeLessThan(d.benchmarks.gridSupplyReliabilityPct);
+    expect(s.actions[0].id).toBe('off-grid');
+
+    // Project counts come from the database.
+    const lagos = d.states.find((x: { stateName: string }) => x.stateName === 'Lagos');
+    expect(lagos.projects.total).toBe(await prisma.energyProject.count({ where: { state: { name: 'Lagos' } } }));
+  });
+
+  it('scopes insights to a zone or a single state while keeping national ranks', async () => {
+    const all = (await request(app).get('/api/v1/insights').expect(200)).body.data;
+    const regions = await request(app).get('/api/v1/regions').expect(200);
+    const ne = regions.body.data.find((r: { code: string }) => r.code === 'NE');
+    const zone = (await request(app).get(`/api/v1/insights?regionId=${ne.id}`).expect(200)).body.data;
+    expect(zone.states).toHaveLength(6);
+    expect(zone.scope).toBe('North East');
+    expect(zone.benchmarks).toEqual(all.benchmarks);
+    const first = zone.states[0];
+    expect(first.rank).toBe(all.states.find((x: { stateId: number }) => x.stateId === first.stateId).rank);
+
+    const one = (await request(app).get(`/api/v1/insights?stateId=${first.stateId}`).expect(200)).body.data;
+    expect(one.states).toHaveLength(1);
+    expect(one.findings).toEqual([]);
+    await request(app).get('/api/v1/insights?stateId=abc').expect(400);
+  });
+
   it('does not expose administrator details through public endpoints', async () => {
     const res = await request(app).get('/api/v1/meta').expect(200);
     expect(JSON.stringify(res.body)).not.toMatch(/admin@test\.local|uploadedBy|passwordHash/);

@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-const PAGES = ['/', '/states', '/states/24', '/projects', '/projects/NEIP-DEMO-001', '/analytics', '/about', '/login'];
+const PAGES = ['/', '/insights', '/states', '/states/24', '/projects', '/projects/NEIP-DEMO-001', '/analytics', '/about', '/login'];
 
 for (const path of PAGES) {
   test(`no horizontal overflow on mobile: ${path}`, async ({ page }) => {
