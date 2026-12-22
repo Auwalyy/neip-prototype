@@ -2,13 +2,24 @@
 
 A data-driven platform for exploring electricity access, grid reliability, clean cooking and energy-infrastructure indicators across Nigeria's 36 states and the FCT. It has a public dashboard and a separate, authenticated data-administration area for uploading, validating and importing datasets.
 
+## Live demo
+
+| | URL |
+|---|---|
+| Web app | https://neip-web-prototype.vercel.app |
+| API (base) | https://neip-api-production.up.railway.app/api/v1 |
+| API health | https://neip-api-production.up.railway.app/health |
+| Admin area | https://neip-web-prototype.vercel.app/login (reviewer credentials are supplied with the submission) |
+
+Hosting: web on Vercel, API on Railway, PostgreSQL + PostGIS on Neon. The API may take a few seconds to answer the first request after a quiet period.
+
 > DEMO DATA — NOT OFFICIAL STATISTICS.
 > The energy indicators and project records in this prototype are fictional demonstration data provided for software testing. They must not be read as actual Nigerian energy statistics. The platform shows this notice on every public page, and keeps the source file's `data_status` labels on every record.
 
 ## What is in the box
 
 | Area | Highlights |
-
+|---|---|
 | Public dashboard (`/`) | Population-weighted national KPIs; an interactive Leaflet choropleth of 37 state boundaries (access, reliability or clean cooking) with legend, tooltips, selection and a detail panel; distribution, rankings, regional comparison, recent projects and a provenance panel; year and zone filters. |
 | Insights (`/insights`) | Generated key findings with "what to do" recommendations; a state priority ranking with transparent score breakdowns; an action map that sorts states into off-grid-first, extend-grid, fix-reliability or sustain; need versus project pipeline. The Overview and every state profile show the relevant recommendations. |
 | State Intelligence (`/states`, `/states/:id`) | Search, zone filter, sort, side-by-side comparison of up to 6 states, and state profiles. Profiles show PostGIS boundary area, national ranks and indicator history. |
