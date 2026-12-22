@@ -4,6 +4,7 @@ import { Database, FileClock, LayoutDashboard, LogOut, Menu, Upload, X } from 'l
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useState, type ReactNode } from 'react';
+import { LogoMark } from '@/components/brand/Logo';
 import { useAuth } from '@/context/AuthContext';
 import { cn } from '@/lib/cn';
 
@@ -48,9 +49,12 @@ export function AdminShell({ children }: { children: ReactNode }) {
     <div className="min-h-dvh lg:grid lg:grid-cols-[232px_minmax(0,1fr)]">
       <aside className="hidden flex-col justify-between bg-navy-900 p-4 lg:sticky lg:top-0 lg:flex lg:h-dvh">
         <div>
-          <Link href="/admin" className="mb-6 block px-3 text-white">
-            <span className="block text-[0.9375rem] font-semibold tracking-wide">NEIP</span>
-            <span className="text-[0.6875rem] text-navy-100">Data administration</span>
+          <Link href="/admin" className="mb-6 flex items-center gap-2.5 px-3 text-white">
+            <LogoMark size={30} />
+            <span>
+              <span className="block text-[0.9375rem] font-semibold tracking-wide">NEIP</span>
+              <span className="text-[0.6875rem] text-navy-100">Data administration</span>
+            </span>
           </Link>
           {nav}
         </div>
@@ -61,7 +65,10 @@ export function AdminShell({ children }: { children: ReactNode }) {
       </aside>
 
       <header className="sticky top-0 z-[1000] flex h-14 items-center justify-between bg-navy-900 px-4 text-white lg:hidden">
-        <Link href="/admin" className="text-sm font-semibold">NEIP · Admin</Link>
+        <Link href="/admin" className="flex items-center gap-2 text-sm font-semibold">
+          <LogoMark size={26} ticks={false} />
+          NEIP · Admin
+        </Link>
         <button type="button" className="rounded-[3px] p-1.5 hover:bg-navy-800" aria-expanded={open} aria-controls="admin-mobile-nav" aria-label={open ? 'Close menu' : 'Open menu'} onClick={() => setOpen((o) => !o)}>
           {open ? <X className="h-5 w-5" aria-hidden /> : <Menu className="h-5 w-5" aria-hidden />}
         </button>

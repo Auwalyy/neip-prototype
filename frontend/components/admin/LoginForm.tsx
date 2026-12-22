@@ -8,6 +8,7 @@ import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { apiFetch, ApiRequestError } from '@/lib/api';
 import { loginSchema, type LoginValues } from '@/lib/validation';
+import { LogoMark } from '@/components/brand/Logo';
 
 /** Only allow same-site relative redirects after login. */
 function safeNext(next: string | null) {
@@ -35,6 +36,7 @@ export function LoginForm() {
   return (
     <div className="w-full max-w-sm">
       <div className="mb-6 text-center">
+        <LogoMark size={48} className="mx-auto mb-2" />
         <p className="text-sm font-semibold tracking-wide text-navy-900">NEIP</p>
         <h1 className="mt-1 text-xl font-semibold text-ink">Administrator sign-in</h1>
         <p className="mt-1 text-[0.8125rem] text-muted">Dataset management for authorised staff.</p>

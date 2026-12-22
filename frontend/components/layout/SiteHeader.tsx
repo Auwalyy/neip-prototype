@@ -4,6 +4,7 @@ import { BarChart3, Info, LayoutDashboard, Lightbulb, Map as MapIcon, Menu, X, Z
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
+import { LogoMark } from '@/components/brand/Logo';
 import { cn } from '@/lib/cn';
 import { DatasetStatus } from './DatasetStatus';
 import { YearSelector } from './YearSelector';
@@ -28,10 +29,7 @@ function Wordmark() {
       className="group flex min-w-0 items-center gap-3 rounded-[4px] text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
       aria-label="NEIP — Nigeria Energy Intelligence Platform, home"
     >
-      <svg width="30" height="30" viewBox="0 0 26 26" className="shrink-0" aria-hidden>
-        <rect x="0.5" y="0.5" width="25" height="25" rx="5" fill="#12305a" stroke="#7fb59a" />
-        <path d="M7 19V7l6 8V7M15 19h4M15 13h3M15 7h4" stroke="#fff" strokeWidth="1.8" fill="none" strokeLinecap="square" />
-      </svg>
+      <LogoMark size={34} />
       <span className="flex min-w-0 flex-col leading-tight">
         <span className="text-base font-semibold tracking-[0.08em]">NEIP</span>
         <span className="hidden truncate text-[0.6875rem] tracking-wide text-navy-100/75 sm:block">
