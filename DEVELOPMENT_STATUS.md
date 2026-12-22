@@ -14,7 +14,7 @@ Last updated: **21 Dec 2026**. Deadline: 26 Dec 2026, 12:00.
 | Frontend lint | `npm run lint` (`eslint .`) | ✅ 0 problems |
 | Frontend unit/component tests | `npm test` | ✅ **16 / 16** |
 | Frontend production build | `npm run build` | ✅ 14 routes compiled; smoke-tested with `next start`: pages 200, `/admin` → 307 to login, API proxy 200 |
-| End-to-end | `E2E_ADMIN_PASSWORD=… npm run test:e2e` | ✅ **24 / 24** (desktop: 10 public incl. insights + 2 admin; Pixel 7: 9 page-overflow checks, mobile menu, mobile map, admin pages overflow) |
+| End-to-end | `E2E_ADMIN_PASSWORD=… npm run test:e2e` | ✅ **27 / 27** (desktop: 12 public incl. insights, server-rendered HTML, analytics table/sort + 3 admin incl. real XLSX workbook; Pixel 7: 9 page-overflow checks, mobile menu, mobile map, admin pages overflow) |
 | Visual review | Playwright screenshots at 1440 px and 390 px of every public and admin page | ✅ no horizontal overflow, no console errors |
 
 Environment used: Windows 11, Node 26.8, PostgreSQL 17.6 with PostGIS 3.7.0, Chromium (Playwright). Other browsers have not been tested.
@@ -95,3 +95,4 @@ Legend:
 - **19 Dec:** repository scaffold; local PostgreSQL + PostGIS; Prisma schema and migration; reference data and boundaries; dataset parser and validation; PostGIS services.
 - **20 Dec:** import, delete and audit services; public and admin API; auth; seed; backend unit and integration tests. Frontend: layout, dashboard, map, charts, state and project pages, admin area.
 - **21 Dec:** basemap fix (choropleth without tiles), mobile overflow fixes, component tests, Playwright e2e suite, lint and production build, documentation, deployment config, this audit.
+- **22 Dec:** production readiness audit of the deployed app (see [AUDIT_REPORT.md](AUDIT_REPORT.md)). Fixed: public pages now server-render their data; state search with no match returned 500; XLSX upload transaction timed out against Neon; unknown state/project ids returned 200 instead of 404.

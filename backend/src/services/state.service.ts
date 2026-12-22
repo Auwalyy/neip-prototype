@@ -25,6 +25,8 @@ export async function listStates(q: StateListQuery) {
     select: { id: true, name: true, stateCode: true, isoCode: true, latitude: true, longitude: true, region: { select: { id: true, code: true, name: true } } },
     orderBy: { name: 'asc' },
   });
+  // No state matches the search: return early (an empty id list would mean "all states" below).
+  if (states.length === 0) return { year, items: [] };
   const rows = year ? await loadIndicatorRows({ year, stateIds: states.map((s) => s.id) }) : [];
   const byState = new Map(rows.map((r) => [r.stateId, r]));
   const withData = sortRows(rows, q.sort, q.order).map((r) => r.stateId);

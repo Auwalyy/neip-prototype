@@ -93,6 +93,22 @@ test.describe('public dashboard', () => {
     await expect(page.getByText('Showing 2 selected states').first()).toBeVisible();
   });
 
+  test('analytics charts switch to a table view and re-sort', async ({ page }) => {
+    await page.goto('/analytics');
+    const panel = page.locator('section, article, div').filter({ has: page.getByRole('heading', { name: 'Electricity access by state', exact: true }) }).filter({ has: page.getByRole('radiogroup') }).last();
+    await panel.getByRole('radio', { name: 'Table' }).click();
+    const rows = panel.locator('table:visible tbody tr');
+    await expect(rows).toHaveCount(37);
+    const firstName = async () => (await rows.first().locator('th, td').first().textContent())?.trim();
+    const highest = await firstName();
+    await page.getByLabel('Sort states by').selectOption('value-asc');
+    await expect.poll(firstName).not.toBe(highest);
+    await page.getByLabel('Sort states by').selectOption('name');
+    await expect.poll(firstName).toBe('Abia');
+    await panel.getByRole('radio', { name: 'Chart' }).click();
+    await expect(panel.locator('.recharts-surface').first()).toBeVisible();
+  });
+
   test('insights explain where to act and why, consistent with the API', async ({ page }) => {
     const api = (await (await page.request.get('/api/v1/insights')).json()).data;
     await page.goto('/insights');
@@ -134,5 +150,23 @@ test.describe('public dashboard', () => {
     await expect(page.getByRole('heading', { name: 'Recommended actions' })).toBeVisible();
     await expect(page.getByText(`#${api.states[0].rank}`, { exact: true })).toBeVisible();
     if (api.states[0].actions.length) await expect(page.getByText(api.states[0].actions[0].title)).toBeVisible();
+  });
+
+  test('pages are server-rendered with real records, not loading placeholders', async ({ request }) => {
+    // Raw HTML, before any JavaScript runs (what crawlers, link previews and slow devices see first).
+    const checks: [string, RegExp[]][] = [
+      ['/analytics', [/Lagos/, /Kano/]],
+      ['/states', [/Lagos/, /Federal Capital Territory|FCT/]],
+      ['/projects', [/NEIP-DEMO-001/]],
+      ['/insights', [/Lagos|Kano/]],
+      ['/', [/Lagos|Kano/]],
+      ['/about', [/electricity_access_pct|Electricity access/i]],
+    ];
+    for (const [path, patterns] of checks) {
+      const res = await request.get(path);
+      expect(res.status(), path).toBe(200);
+      const html = await res.text();
+      for (const re of patterns) expect(html, `${path} should contain ${re}`).toMatch(re);
+    }
   });
 });

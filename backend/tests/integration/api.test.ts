@@ -322,6 +322,9 @@ describe('public API reflects imported data', () => {
     expect(all.body.data).toHaveLength(37);
     const search = await request(app).get('/api/v1/states?search=river').expect(200);
     expect(search.body.data.map((s: { name: string }) => s.name).sort()).toEqual(['Cross River', 'Rivers']);
+    // A search that matches nothing is an empty list, not a server error.
+    const none = await request(app).get('/api/v1/states?search=zzz-no-such-state').expect(200);
+    expect(none.body.data).toEqual([]);
     const sorted = await request(app).get('/api/v1/states?sort=electricityAccessPct&order=desc').expect(200);
     const values = sorted.body.data.map((s: { indicators: { electricityAccessPct: number } }) => s.indicators.electricityAccessPct);
     expect(values).toEqual([...values].sort((a: number, b: number) => b - a));

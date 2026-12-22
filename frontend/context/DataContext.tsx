@@ -20,12 +20,15 @@ const STORAGE_KEY = 'neip.reportingYear';
 /** Holds platform metadata and the reporting year selected in the header. */
 export function DataProvider({ children }: { children: ReactNode }) {
   const { data: meta, error, loading } = useApi<Meta>('/meta');
-  const [year, setYearState] = useState<number | null>(null);
+  // With server-prefetched metadata the latest year is known on the first render,
+  // so server and browser render the same content; a stored choice applies after mount.
+  const [year, setYearState] = useState<number | null>(() => meta?.latestYear ?? null);
 
   useEffect(() => {
     if (!meta) return;
     const stored = Number(typeof window !== 'undefined' ? window.localStorage.getItem(STORAGE_KEY) : NaN);
-    setYearState(meta.reportingYears.includes(stored) ? stored : meta.latestYear);
+    const next = meta.reportingYears.includes(stored) ? stored : meta.latestYear;
+    setYearState((y) => (y === next ? y : next));
   }, [meta]);
 
   const setYear = useCallback((y: number) => {

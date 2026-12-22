@@ -93,11 +93,12 @@ delete ──► transaction: cascade the dataset's records, keep ImportLogs (da
 - **Data access.**
   - `lib/api.ts` (`apiFetch`, typed errors) plus `hooks/useApi` provide loading, error, empty and retry states on every view.
   - `DataContext` holds the dataset metadata and the selected reporting year (persisted in `localStorage`).
+  - **Server-rendered first paint.** Each public page is an async server component that prefetches the exact API paths its client components will request (`lib/server-api.ts`, cached for 60 s) and passes the responses down through `<ApiSeed>`. `useApi` uses a seeded response for its first render and skips that first browser request, so the HTML already contains the figures, tables and rankings. If the API is unreachable on the server, nothing is seeded and the page falls back to fetching in the browser. State and project detail pages return HTTP 404 when the API reports the id does not exist.
   - `AuthContext` loads `/auth/me`, handles expiry and sign-out.
 - **Maps** (`components/maps`). React Leaflet, loaded client-only with `next/dynamic` and `ssr: false`.
   - The choropleth draws the 37 PostGIS boundaries with no basemap, on fixed 20-point classes from a validated single-hue sequential palette. States with no data get a neutral grey fill and are labelled "No data".
   - Point maps use OpenStreetMap tiles at reduced opacity, with markers coloured by status and a legend.
-- **Charts** (`components/charts`). Recharts inside a `ChartFrame` that provides a Chart/Table toggle and the loading, error and empty states.
+- **Charts** (`components/charts`). Recharts inside a `ChartFrame` that provides a Chart/Table toggle and the loading, error and empty states. In chart view the table is also rendered visually hidden, so screen readers and non-JavaScript readers get the values.
   - Categorical series use a palette checked for colour-vision deficiency (navy, amber, green) in a fixed order.
   - Tooltips and table views make sure values never rely on colour alone.
 - **Forms.** React Hook Form with Zod (`lib/validation.ts`) for login and upload.

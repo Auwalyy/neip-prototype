@@ -44,7 +44,11 @@ export function ChartFrame({ title, description, footnote, controls, loading, er
       ) : empty ? (
         <EmptyBlock title={emptyMessage ?? 'No records match the current filters.'} />
       ) : view === 'chart' ? (
-        chart
+        <>
+          {/* The table is also present, visually hidden, so screen readers and non-JS readers get the values. */}
+          <div aria-hidden>{chart}</div>
+          <div className="sr-only">{table}</div>
+        </>
       ) : (
         <div className="max-h-[480px] overflow-auto">{table}</div>
       )}

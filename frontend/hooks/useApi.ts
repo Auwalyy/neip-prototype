@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { useSeed } from '@/components/shared/ApiSeed';
 import { apiFetch, ApiRequestError, type ApiEnvelope } from '@/lib/api';
 
 export interface ApiState<T, M> {
@@ -15,16 +16,26 @@ export interface ApiState<T, M> {
  * Fetch an API path and track loading / error state. Pass null to skip.
  * Requests are aborted when the path changes or the component unmounts, and
  * the previous data stays visible while a refetch is in flight.
+ * If the server prefetched this exact path (see <ApiSeed>), the first render
+ * uses that response and the initial browser request is skipped.
  */
 export function useApi<T, M = Record<string, unknown>>(path: string | null): ApiState<T, M> {
-  const [state, setState] = useState<{ data?: T; meta?: M; error?: ApiRequestError; loading: boolean }>({ loading: path !== null });
+  const seed = useSeed<T, M>(path);
+  const [state, setState] = useState<{ data?: T; meta?: M; error?: ApiRequestError; loading: boolean }>(() =>
+    seed ? { data: seed.data, meta: seed.meta, loading: false } : { loading: path !== null },
+  );
   const [tick, setTick] = useState(0);
   const current = useRef(path);
   current.current = path;
+  const seededPath = useRef<string | null>(seed ? path : null);
 
   useEffect(() => {
     if (path === null) {
       setState({ loading: false });
+      return;
+    }
+    if (path === seededPath.current && tick === 0) {
+      seededPath.current = null; // use the server response once; later changes fetch normally
       return;
     }
     const controller = new AbortController();

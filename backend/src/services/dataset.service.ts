@@ -219,7 +219,9 @@ export async function uploadDataset(input: UploadInput) {
     });
     if (result.issues.length) await tx.validationIssue.createMany({ data: issueRows(created.id, result.issues) });
     return created;
-  });
+    // Storing the file and up to MAX_STORED_ISSUES rows can exceed Prisma's 5 s default
+    // over a remote (e.g. Neon) connection, which aborted workbook uploads.
+  }, { timeout: 60_000, maxWait: 10_000 });
 
   logger.info('Dataset uploaded', { datasetId: dataset.id, rows: result.summary.totalRows, errors: result.summary.errorCount });
   return getDatasetDetail(dataset.id, { parsed, result });
